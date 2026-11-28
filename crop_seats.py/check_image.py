@@ -28,3 +28,6 @@ cv2.imshow("Preview", img)
 print("何かキーを押すと終了します")
 cv2.waitKey(0)
 cv2.destroyAllWindows()
+
+# tannn
+ print "aaaaaa"
