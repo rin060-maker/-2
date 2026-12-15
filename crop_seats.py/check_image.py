@@ -1,33 +1,40 @@
-import cv2
+import argparse
 from pathlib import Path
 
-# 画像フォルダ
-IMAGE_DIR = Path("input_images")
+import cv2
 
-# フォルダ内の最初の画像を取得
-images = sorted(IMAGE_DIR.glob("*"))
 
-if not images:
-    print("画像が見つかりません！")
-    exit()
+def find_first_image(directory: Path) -> Path:
+    for pattern in ("*.jpg", "*.jpeg", "*.png", "*.bmp"):
+        images = sorted(directory.glob(pattern))
+        if images:
+            return images[0]
+    raise FileNotFoundError(f"画像が見つかりません: {directory}")
 
-image_path = images[0]
 
-img = cv2.imread(str(image_path))
+def main() -> None:
+    parser = argparse.ArgumentParser(description="最初の画像をプレビューします")
+    parser.add_argument("directory", nargs="?", default=".", help="画像フォルダー")
+    args = parser.parse_args()
 
-if img is None:
-    print("画像を読み込めませんでした")
-    exit()
+    image_dir = Path(args.directory)
+    if not image_dir.is_absolute():
+        image_dir = Path(__file__).resolve().parent.parent / image_dir
 
-print("画像ファイル:", image_path.name)
-print("画像サイズ:", img.shape)
+    image_path = find_first_image(image_dir)
+    image = cv2.imread(str(image_path))
 
-# 画像を表示
-cv2.imshow("Preview", img)
+    if image is None:
+        raise RuntimeError(f"画像を読み込めませんでした: {image_path}")
 
-print("何かキーを押すと終了します")
-cv2.waitKey(0)
-cv2.destroyAllWindows()
+    print("画像ファイル:", image_path.name)
+    print("画像サイズ:", image.shape)
 
-# tannn
- print "aaaaaa"
+    cv2.imshow("Preview", image)
+    print("ウィンドウを閉じるか、何かキーを押してください")
+    cv2.waitKey(0)
+    cv2.destroyAllWindows()
+
+
+if __name__ == "__main__":
+    main()
